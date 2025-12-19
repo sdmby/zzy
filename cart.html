@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>购物车 - 优品汇</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🛒</span>
+        <span class="logo-text">优品汇</span>
+      </a>
+      
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="搜索商品..." onkeyup="handleSearch(event)">
+        <button onclick="performSearch()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+        </button>
+      </div>
+      
+      <nav class="nav-links">
+        <a href="index.html">首页</a>
+        <a href="products.html">全部商品</a>
+        <a href="categories.html">分类</a>
+        <a href="cart.html" class="cart-link active">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span class="cart-count" id="cartCount">0</span>
+        </a>
+      </nav>
+      
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="index.html">首页</a>
+      <a href="products.html">全部商品</a>
+      <a href="categories.html">分类</a>
+      <a href="cart.html" class="active">购物车</a>
+    </div>
+  </header>
+
+  <main class="cart-page">
+    <div class="container">
+      <!-- 面包屑导航 -->
+      <nav class="breadcrumb">
+        <a href="index.html">首页</a>
+        <span>/</span>
+        <span>购物车</span>
+      </nav>
+
+      <h1 class="page-title">我的购物车</h1>
+
+      <div class="cart-layout">
+        <div class="cart-items" id="cartItems">
+          <!-- 购物车商品列表 -->
+        </div>
+
+        <div class="cart-summary" id="cartSummary">
+          <!-- 订单汇总 -->
+        </div>
+      </div>
+
+      <!-- 推荐商品 -->
+      <section class="recommended-section">
+        <h2 class="section-title">猜你喜欢</h2>
+        <div class="products-grid" id="recommendedProducts">
+          <!-- 推荐商品 -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>关于我们</h4>
+          <p>优品汇是专业的小商品批发平台，致力于为客户提供优质、实惠的商品和服务。</p>
+        </div>
+        <div class="footer-col">
+          <h4>快速链接</h4>
+          <ul>
+            <li><a href="index.html">首页</a></li>
+            <li><a href="products.html">全部商品</a></li>
+            <li><a href="categories.html">商品分类</a></li>
+            <li><a href="cart.html">购物车</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>客户服务</h4>
+          <ul>
+            <li><a href="#">帮助中心</a></li>
+            <li><a href="#">配送说明</a></li>
+            <li><a href="#">退换货政策</a></li>
+            <li><a href="#">联系我们</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>联系方式</h4>
+          <p>📞 客服热线: 400-888-8888</p>
+          <p>📧 邮箱: service@youpinhui.com</p>
+          <p>🕐 工作时间: 9:00-18:00</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 优品汇 版权所有</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      updateCartCount();
+      renderCart();
+      loadRecommendedProducts();
+    });
+
+    function renderCart() {
+      const cart = getCart();
+      const cartItemsContainer = document.getElementById('cartItems');
+      const cartSummaryContainer = document.getElementById('cartSummary');
+
+      if (cart.length === 0) {
+        cartItemsContainer.innerHTML = `
+          <div class="empty-cart">
+            <div class="empty-icon">🛒</div>
+            <h3>购物车是空的</h3>
+            <p>快去挑选心仪的商品吧！</p>
+            <a href="products.html" class="btn-primary">去购物</a>
+          </div>
+        `;
+        cartSummaryContainer.innerHTML = '';
+        return;
+      }
+
+      // 合并相同商品
+      const cartMap = {};
+      cart.forEach(item => {
+        if (cartMap[item.id]) {
+          cartMap[item.id].quantity += 1;
+        } else {
+          cartMap[item.id] = { ...item, quantity: 1 };
+        }
+      });
+
+      const cartList = Object.values(cartMap);
+      let totalPrice = 0;
+      let totalItems = 0;
+
+      cartItemsContainer.innerHTML = `
+        <div class="cart-header">
+          <label class="select-all">
+            <input type="checkbox" id="selectAll" onchange="toggleSelectAll()" checked>
+            全选
+          </label>
+          <span>商品信息</span>
+          <span>单价</span>
+          <span>数量</span>
+          <span>小计</span>
+          <span>操作</span>
+        </div>
+        ${cartList.map(item => {
+          const product = products.find(p => p.id === item.id);
+          if (!product) return '';
+          const subtotal = product.price * item.quantity;
+          totalPrice += subtotal;
+          totalItems += item.quantity;
+          return `
+            <div class="cart-item" data-id="${item.id}">
+              <label class="item-select">
+                <input type="checkbox" checked onchange="updateCartTotal()">
+              </label>
+              <div class="item-info">
+                <a href="product-detail.html?id=${item.id}">
+                  <img src="${product.image}" alt="${product.name}">
+                </a>
+                <div class="item-details">
+                  <a href="product-detail.html?id=${item.id}" class="item-name">${product.name}</a>
+                  <p class="item-desc">${product.description}</p>
+                </div>
+              </div>
+              <div class="item-price">¥${product.price.toFixed(2)}</div>
+              <div class="item-quantity">
+                <button onclick="updateItemQuantity(${item.id}, -1)">-</button>
+                <span>${item.quantity}</span>
+                <button onclick="updateItemQuantity(${item.id}, 1)">+</button>
+              </div>
+              <div class="item-subtotal">¥${subtotal.toFixed(2)}</div>
+              <div class="item-actions">
+                <button class="btn-delete" onclick="removeFromCart(${item.id})">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18"></path>
+                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+
+      cartSummaryContainer.innerHTML = `
+        <div class="summary-card">
+          <h3>订单汇总</h3>
+          <div class="summary-row">
+            <span>商品数量</span>
+            <span id="totalItems">${totalItems} 件</span>
+          </div>
+          <div class="summary-row">
+            <span>商品金额</span>
+            <span>¥${totalPrice.toFixed(2)}</span>
+          </div>
+          <div class="summary-row">
+            <span>运费</span>
+            <span>${totalPrice >= 99 ? '免运费' : '¥10.00'}</span>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-row total">
+            <span>应付金额</span>
+            <span class="total-price" id="totalPrice">¥${(totalPrice + (totalPrice >= 99 ? 0 : 10)).toFixed(2)}</span>
+          </div>
+          <button class="btn-primary btn-checkout" onclick="checkout()">
+            去结算
+          </button>
+          <p class="free-shipping-tip">${totalPrice >= 99 ? '✓ 已享受免运费' : `再买 ¥${(99 - totalPrice).toFixed(2)} 即可免运费`}</p>
+        </div>
+      `;
+    }
+
+    function toggleSelectAll() {
+      const selectAll = document.getElementById('selectAll').checked;
+      document.querySelectorAll('.cart-item input[type="checkbox"]').forEach(cb => {
+        cb.checked = selectAll;
+      });
+      updateCartTotal();
+    }
+
+    function updateCartTotal() {
+      const cart = getCart();
+      const cartMap = {};
+      cart.forEach(item => {
+        if (cartMap[item.id]) {
+          cartMap[item.id].quantity += 1;
+        } else {
+          cartMap[item.id] = { ...item, quantity: 1 };
+        }
+      });
+
+      let totalPrice = 0;
+      let totalItems = 0;
+
+      document.querySelectorAll('.cart-item').forEach(item => {
+        const checkbox = item.querySelector('input[type="checkbox"]');
+        if (checkbox.checked) {
+          const id = parseInt(item.dataset.id);
+          const product = products.find(p => p.id === id);
+          const quantity = cartMap[id]?.quantity || 0;
+          if (product) {
+            totalPrice += product.price * quantity;
+            totalItems += quantity;
+          }
+        }
+      });
+
+      document.getElementById('totalItems').textContent = `${totalItems} 件`;
+      document.getElementById('totalPrice').textContent = `¥${(totalPrice + (totalPrice >= 99 ? 0 : 10)).toFixed(2)}`;
+    }
+
+    function updateItemQuantity(id, delta) {
+      const cart = getCart();
+      const itemCount = cart.filter(item => item.id === id).length;
+      
+      if (delta > 0) {
+        addToCart(id);
+      } else if (delta < 0 && itemCount > 1) {
+        const index = cart.findIndex(item => item.id === id);
+        if (index > -1) {
+          cart.splice(index, 1);
+          saveCart(cart);
+        }
+      } else if (delta < 0 && itemCount === 1) {
+        removeFromCart(id);
+        return;
+      }
+      
+      renderCart();
+      updateCartCount();
+    }
+
+    function removeFromCart(id) {
+      let cart = getCart();
+      cart = cart.filter(item => item.id !== id);
+      saveCart(cart);
+      renderCart();
+      updateCartCount();
+      showToast('商品已从购物车移除');
+    }
+
+    function checkout() {
+      const selectedItems = document.querySelectorAll('.cart-item input[type="checkbox"]:checked');
+      if (selectedItems.length === 0) {
+        showToast('请选择要结算的商品');
+        return;
+      }
+      showToast('结算功能演示 - 订单已提交！');
+      // 清空购物车
+      saveCart([]);
+      renderCart();
+      updateCartCount();
+    }
+
+    function loadRecommendedProducts() {
+      const container = document.getElementById('recommendedProducts');
+      const recommended = products.sort(() => Math.random() - 0.5).slice(0, 4);
+      container.innerHTML = recommended.map(p => createProductCard(p)).join('');
+    }
+  </script>
+</body>
+</html>

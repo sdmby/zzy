@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>全部商品 - 优品汇</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🛒</span>
+        <span class="logo-text">优品汇</span>
+      </a>
+      
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="搜索商品..." onkeyup="handleSearch(event)">
+        <button onclick="performSearch()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+        </button>
+      </div>
+      
+      <nav class="nav-links">
+        <a href="index.html">首页</a>
+        <a href="products.html" class="active">全部商品</a>
+        <a href="categories.html">分类</a>
+        <a href="cart.html" class="cart-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span class="cart-count" id="cartCount">0</span>
+        </a>
+      </nav>
+      
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="index.html">首页</a>
+      <a href="products.html" class="active">全部商品</a>
+      <a href="categories.html">分类</a>
+      <a href="cart.html">购物车</a>
+    </div>
+  </header>
+
+  <main class="products-page">
+    <div class="container">
+      <!-- 面包屑导航 -->
+      <nav class="breadcrumb">
+        <a href="index.html">首页</a>
+        <span>/</span>
+        <span id="breadcrumbCurrent">全部商品</span>
+      </nav>
+
+      <div class="products-layout">
+        <!-- 筛选侧边栏 -->
+        <aside class="filters-sidebar">
+          <div class="filter-section">
+            <h3>商品分类</h3>
+            <ul class="filter-list" id="categoryFilter">
+              <li><label><input type="radio" name="category" value="all" checked onchange="filterProducts()"> 全部分类</label></li>
+              <li><label><input type="radio" name="category" value="electronics" onchange="filterProducts()"> 数码配件</label></li>
+              <li><label><input type="radio" name="category" value="home" onchange="filterProducts()"> 家居用品</label></li>
+              <li><label><input type="radio" name="category" value="fashion" onchange="filterProducts()"> 时尚饰品</label></li>
+              <li><label><input type="radio" name="category" value="toys" onchange="filterProducts()"> 玩具文具</label></li>
+              <li><label><input type="radio" name="category" value="beauty" onchange="filterProducts()"> 美妆日化</label></li>
+              <li><label><input type="radio" name="category" value="outdoor" onchange="filterProducts()"> 户外运动</label></li>
+            </ul>
+          </div>
+
+          <div class="filter-section">
+            <h3>价格区间</h3>
+            <ul class="filter-list">
+              <li><label><input type="radio" name="price" value="all" checked onchange="filterProducts()"> 全部价格</label></li>
+              <li><label><input type="radio" name="price" value="0-50" onchange="filterProducts()"> ¥0 - ¥50</label></li>
+              <li><label><input type="radio" name="price" value="50-100" onchange="filterProducts()"> ¥50 - ¥100</label></li>
+              <li><label><input type="radio" name="price" value="100-200" onchange="filterProducts()"> ¥100 - ¥200</label></li>
+              <li><label><input type="radio" name="price" value="200+" onchange="filterProducts()"> ¥200以上</label></li>
+            </ul>
+          </div>
+
+          <button class="btn-secondary" onclick="resetFilters()">重置筛选</button>
+        </aside>
+
+        <!-- 商品列表 -->
+        <div class="products-main">
+          <!-- 排序栏 -->
+          <div class="sort-bar">
+            <span class="results-count" id="resultsCount">共 0 件商品</span>
+            <div class="sort-options">
+              <label>排序：</label>
+              <select id="sortSelect" onchange="filterProducts()">
+                <option value="default">默认排序</option>
+                <option value="price-asc">价格从低到高</option>
+                <option value="price-desc">价格从高到低</option>
+                <option value="sales">销量优先</option>
+                <option value="newest">最新上架</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 商品网格 -->
+          <div class="products-grid" id="productsGrid">
+            <!-- 商品将通过JS动态加载 -->
+          </div>
+
+          <!-- 分页 -->
+          <div class="pagination" id="pagination">
+            <!-- 分页按钮将通过JS动态生成 -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>关于我们</h4>
+          <p>优品汇是专业的小商品批发平台，致力于为客户提供优质、实惠的商品和服务。</p>
+        </div>
+        <div class="footer-col">
+          <h4>快速链接</h4>
+          <ul>
+            <li><a href="index.html">首页</a></li>
+            <li><a href="products.html">全部商品</a></li>
+            <li><a href="categories.html">商品分类</a></li>
+            <li><a href="cart.html">购物车</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>客户服务</h4>
+          <ul>
+            <li><a href="#">帮助中心</a></li>
+            <li><a href="#">配送说明</a></li>
+            <li><a href="#">退换货政策</a></li>
+            <li><a href="#">联系我们</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>联系方式</h4>
+          <p>📞 客服热线: 400-888-8888</p>
+          <p>📧 邮箱: service@youpinhui.com</p>
+          <p>🕐 工作时间: 9:00-18:00</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 优品汇 版权所有</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    let currentPage = 1;
+    const itemsPerPage = 12;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      updateCartCount();
+      initFiltersFromURL();
+      filterProducts();
+    });
+
+    function initFiltersFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      const category = params.get('category');
+      const sort = params.get('sort');
+      const search = params.get('search');
+
+      if (category) {
+        const radio = document.querySelector(`input[name="category"][value="${category}"]`);
+        if (radio) radio.checked = true;
+        document.getElementById('breadcrumbCurrent').textContent = getCategoryName(category);
+      }
+
+      if (sort) {
+        document.getElementById('sortSelect').value = sort;
+      }
+
+      if (search) {
+        document.getElementById('searchInput').value = search;
+      }
+    }
+
+    function getCategoryName(category) {
+      const names = {
+        'electronics': '数码配件',
+        'home': '家居用品',
+        'fashion': '时尚饰品',
+        'toys': '玩具文具',
+        'beauty': '美妆日化',
+        'outdoor': '户外运动'
+      };
+      return names[category] || '全部商品';
+    }
+
+    function filterProducts() {
+      const category = document.querySelector('input[name="category"]:checked').value;
+      const price = document.querySelector('input[name="price"]:checked').value;
+      const sort = document.getElementById('sortSelect').value;
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+      let filtered = [...products];
+
+      // 分类筛选
+      if (category !== 'all') {
+        filtered = filtered.filter(p => p.category === category);
+      }
+
+      // 价格筛选
+      if (price !== 'all') {
+        if (price === '200+') {
+          filtered = filtered.filter(p => p.price >= 200);
+        } else {
+          const [min, max] = price.split('-').map(Number);
+          filtered = filtered.filter(p => p.price >= min && p.price <= max);
+        }
+      }
+
+      // 搜索筛选
+      if (searchTerm) {
+        filtered = filtered.filter(p => 
+          p.name.toLowerCase().includes(searchTerm) || 
+          p.description.toLowerCase().includes(searchTerm)
+        );
+      }
+
+      // 排序
+      switch(sort) {
+        case 'price-asc':
+          filtered.sort((a, b) => a.price - b.price);
+          break;
+        case 'price-desc':
+          filtered.sort((a, b) => b.price - a.price);
+          break;
+        case 'sales':
+          filtered.sort((a, b) => b.sales - a.sales);
+          break;
+        case 'newest':
+          filtered.sort((a, b) => b.id - a.id);
+          break;
+      }
+
+      document.getElementById('resultsCount').textContent = `共 ${filtered.length} 件商品`;
+      
+      // 分页显示
+      displayPage(filtered, 1);
+    }
+
+    function displayPage(filteredProducts, page) {
+      currentPage = page;
+      const start = (page - 1) * itemsPerPage;
+      const end = start + itemsPerPage;
+      const pageProducts = filteredProducts.slice(start, end);
+
+      const container = document.getElementById('productsGrid');
+      container.innerHTML = pageProducts.map(p => createProductCard(p)).join('');
+
+      // 生成分页
+      const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+      generatePagination(totalPages, filteredProducts);
+    }
+
+    function generatePagination(totalPages, filteredProducts) {
+      const container = document.getElementById('pagination');
+      if (totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+      }
+
+      let html = '';
+      
+      if (currentPage > 1) {
+        html += `<button onclick="displayPage(getFilteredProducts(), ${currentPage - 1})">上一页</button>`;
+      }
+
+      for (let i = 1; i <= totalPages; i++) {
+        html += `<button class="${i === currentPage ? 'active' : ''}" onclick="displayPage(getFilteredProducts(), ${i})">${i}</button>`;
+      }
+
+      if (currentPage < totalPages) {
+        html += `<button onclick="displayPage(getFilteredProducts(), ${currentPage + 1})">下一页</button>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function getFilteredProducts() {
+      const category = document.querySelector('input[name="category"]:checked').value;
+      const price = document.querySelector('input[name="price"]:checked').value;
+      const sort = document.getElementById('sortSelect').value;
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+      let filtered = [...products];
+
+      if (category !== 'all') {
+        filtered = filtered.filter(p => p.category === category);
+      }
+
+      if (price !== 'all') {
+        if (price === '200+') {
+          filtered = filtered.filter(p => p.price >= 200);
+        } else {
+          const [min, max] = price.split('-').map(Number);
+          filtered = filtered.filter(p => p.price >= min && p.price <= max);
+        }
+      }
+
+      if (searchTerm) {
+        filtered = filtered.filter(p => 
+          p.name.toLowerCase().includes(searchTerm) || 
+          p.description.toLowerCase().includes(searchTerm)
+        );
+      }
+
+      switch(sort) {
+        case 'price-asc':
+          filtered.sort((a, b) => a.price - b.price);
+          break;
+        case 'price-desc':
+          filtered.sort((a, b) => b.price - a.price);
+          break;
+        case 'sales':
+          filtered.sort((a, b) => b.sales - a.sales);
+          break;
+        case 'newest':
+          filtered.sort((a, b) => b.id - a.id);
+          break;
+      }
+
+      return filtered;
+    }
+
+    function resetFilters() {
+      document.querySelector('input[name="category"][value="all"]').checked = true;
+      document.querySelector('input[name="price"][value="all"]').checked = true;
+      document.getElementById('sortSelect').value = 'default';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('breadcrumbCurrent').textContent = '全部商品';
+      filterProducts();
+    }
+  </script>
+</body>
+</html>

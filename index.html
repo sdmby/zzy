@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>优品汇 - 小商品批发平台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🛒</span>
+        <span class="logo-text">优品汇</span>
+      </a>
+      
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="搜索商品..." onkeyup="handleSearch(event)">
+        <button onclick="performSearch()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+        </button>
+      </div>
+      
+      <nav class="nav-links">
+        <a href="index.html" class="active">首页</a>
+        <a href="products.html">全部商品</a>
+        <a href="categories.html">分类</a>
+        <a href="cart.html" class="cart-link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span class="cart-count" id="cartCount">0</span>
+        </a>
+      </nav>
+      
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    
+    <!-- 移动端菜单 -->
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="index.html" class="active">首页</a>
+      <a href="products.html">全部商品</a>
+      <a href="categories.html">分类</a>
+      <a href="cart.html">购物车</a>
+    </div>
+  </header>
+
+  <!-- 轮播图 -->
+  <section class="hero">
+    <div class="hero-slider" id="heroSlider">
+      <div class="slide active">
+        <div class="slide-content">
+          <h1>新品上市 限时特惠</h1>
+          <p>精选小商品，品质保证，价格实惠</p>
+          <a href="products.html" class="btn-primary">立即选购</a>
+        </div>
+      </div>
+      <div class="slide">
+        <div class="slide-content">
+          <h1>批发专区 量大从优</h1>
+          <p>支持大批量采购，价格更优惠</p>
+          <a href="products.html" class="btn-primary">查看详情</a>
+        </div>
+      </div>
+      <div class="slide">
+        <div class="slide-content">
+          <h1>品质生活 从此开始</h1>
+          <p>数万款商品，满足您的各种需求</p>
+          <a href="categories.html" class="btn-primary">浏览分类</a>
+        </div>
+      </div>
+    </div>
+    <div class="slider-dots">
+      <span class="dot active" onclick="goToSlide(0)"></span>
+      <span class="dot" onclick="goToSlide(1)"></span>
+      <span class="dot" onclick="goToSlide(2)"></span>
+    </div>
+  </section>
+
+  <!-- 分类导航 -->
+  <section class="categories-section">
+    <div class="container">
+      <h2 class="section-title">热门分类</h2>
+      <div class="categories-grid">
+        <a href="products.html?category=electronics" class="category-card">
+          <div class="category-icon">📱</div>
+          <span>数码配件</span>
+        </a>
+        <a href="products.html?category=home" class="category-card">
+          <div class="category-icon">🏠</div>
+          <span>家居用品</span>
+        </a>
+        <a href="products.html?category=fashion" class="category-card">
+          <div class="category-icon">👜</div>
+          <span>时尚饰品</span>
+        </a>
+        <a href="products.html?category=toys" class="category-card">
+          <div class="category-icon">🎮</div>
+          <span>玩具文具</span>
+        </a>
+        <a href="products.html?category=beauty" class="category-card">
+          <div class="category-icon">💄</div>
+          <span>美妆日化</span>
+        </a>
+        <a href="products.html?category=outdoor" class="category-card">
+          <div class="category-icon">⛺</div>
+          <span>户外运动</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 热销商品 -->
+  <section class="products-section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">热销商品</h2>
+        <a href="products.html" class="view-all">查看全部 →</a>
+      </div>
+      <div class="products-grid" id="hotProducts">
+        <!-- 商品将通过JS动态加载 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 新品推荐 -->
+  <section class="products-section new-arrivals">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">新品推荐</h2>
+        <a href="products.html?sort=newest" class="view-all">查看全部 →</a>
+      </div>
+      <div class="products-grid" id="newProducts">
+        <!-- 商品将通过JS动态加载 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 优势展示 -->
+  <section class="features-section">
+    <div class="container">
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🚚</div>
+          <h3>快速发货</h3>
+          <p>48小时内发货，物流全程可追踪</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">✅</div>
+          <h3>品质保证</h3>
+          <p>严格质检，确保每件商品品质</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💰</div>
+          <h3>批发优惠</h3>
+          <p>量大从优，支持大批量采购</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔄</div>
+          <h3>无忧售后</h3>
+          <p>7天无理由退换，售后有保障</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>关于我们</h4>
+          <p>优品汇是专业的小商品批发平台，致力于为客户提供优质、实惠的商品和服务。</p>
+        </div>
+        <div class="footer-col">
+          <h4>快速链接</h4>
+          <ul>
+            <li><a href="index.html">首页</a></li>
+            <li><a href="products.html">全部商品</a></li>
+            <li><a href="categories.html">商品分类</a></li>
+            <li><a href="cart.html">购物车</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>客户服务</h4>
+          <ul>
+            <li><a href="#">帮助中心</a></li>
+            <li><a href="#">配送说明</a></li>
+            <li><a href="#">退换货政策</a></li>
+            <li><a href="#">联系我们</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>联系方式</h4>
+          <p>📞 客服热线: 400-888-8888</p>
+          <p>📧 邮箱: service@youpinhui.com</p>
+          <p>🕐 工作时间: 9:00-18:00</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 优品汇 版权所有</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // 初始化首页
+    document.addEventListener('DOMContentLoaded', function() {
+      loadHotProducts();
+      loadNewProducts();
+      updateCartCount();
+      initSlider();
+    });
+
+    function loadHotProducts() {
+      const container = document.getElementById('hotProducts');
+      const hotProducts = products.filter(p => p.hot).slice(0, 8);
+      container.innerHTML = hotProducts.map(p => createProductCard(p)).join('');
+    }
+
+    function loadNewProducts() {
+      const container = document.getElementById('newProducts');
+      const newProducts = products.filter(p => p.isNew).slice(0, 8);
+      container.innerHTML = newProducts.map(p => createProductCard(p)).join('');
+    }
+
+    // 轮播图功能
+    let currentSlide = 0;
+    let slideInterval;
+
+    function initSlider() {
+      slideInterval = setInterval(nextSlide, 5000);
+    }
+
+    function goToSlide(index) {
+      const slides = document.querySelectorAll('.slide');
+      const dots = document.querySelectorAll('.dot');
+      
+      slides[currentSlide].classList.remove('active');
+      dots[currentSlide].classList.remove('active');
+      
+      currentSlide = index;
+      
+      slides[currentSlide].classList.add('active');
+      dots[currentSlide].classList.add('active');
+      
+      clearInterval(slideInterval);
+      slideInterval = setInterval(nextSlide, 5000);
+    }
+
+    function nextSlide() {
+      const slides = document.querySelectorAll('.slide');
+      goToSlide((currentSlide + 1) % slides.length);
+    }
+  </script>
+</body>
+</html>
